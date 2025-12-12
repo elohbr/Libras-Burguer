@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Libras Burger's - Site</title>
+
+  <!-- Tailwind CDN (Play CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- React + ReactDOM UMD -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+  <!-- Babel for in-browser JSX transpile (só para desenvolvimento/publish simples) -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* Animações e pequenos ajustes */
+    .animate-fade-in { animation: fadeIn .45s ease both; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px);} to {opacity:1; transform:none;} }
+    .animate-bounce { animation: bounce 1s infinite; }
+    @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+    .animate-spin-slow-once { animation: spin .8s linear 1; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="min-h-screen bg-zinc-950 text-gray-100 font-sans selection:bg-yellow-500 selection:text-black">
+
+  <div id="root"></div>
+
+  <!-- APP (JSX transpiled by Babel) -->
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    /* ---------- Ícones (pequenos SVGs) ---------- */
+    const Icon = ({ children, size=20 }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden>
+        {children}
+      </svg>
+    );
+
+    const ShoppingCart = (props) => (
+      <Icon {...props}>
+        <path stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.6 3M7 13h10l3-8H6.6" />
+        <circle cx="10" cy="20" r="1.5" fill="currentColor"/>
+        <circle cx="18" cy="20" r="1.5" fill="currentColor"/>
+      </Icon>
+    );
+    const MenuIcon = (props) => (
+      <Icon {...props}>
+        <path stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16"/>
+      </Icon>
+    );
+    const XIcon = (props) => (
+      <Icon {...props}>
+        <path stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" d="M18 6L6 18M6 6l12 12"/>
+      </Icon>
+    );
+    const MapPin = (props) => (
+      <Icon {...props}>
+        <path stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/>
+        <path stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" d="M12 22s7-5.5 7-10.5A7 7 0 0 0 5 11.5C5 16.5 12 22 12 22z"/>
+      </Icon>
+    );
+    const Phone = (props) => (
+      <Icon {...props}>
+        <path stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.86 19.86 0 0 1 2.09 4.18 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.72c.12.92.38 1.81.78 2.62a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.47-1.47a2 2 0 0 1 2.11-.45c.81.4 1.7.66 2.62.78A2 2 0 0 1 22 16.92z"/>
+      </Icon>
+    );
+    const Info = (props) => (
+      <Icon {...props}>
+        <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.4"/>
+        <path stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" d="M12 8h.01M11 12h1v4"/>
+      </Icon>
+    );
+    const ChevronRight = (props) => (
+      <Icon {...props}>
+        <path stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" d="M9 6l6 6-6 6"/>
+      </Icon>
+    );
+    const Trash2 = (props) => (
+      <Icon {...props}>
+        <path stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" d="M3 6h18"/>
+        <path stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" d="M8 6V4h8v2"/>
+        <path stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" d="M19 6l-1 14H6L5 6"/>
+        <path stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" d="M10 11v6M14 11v6"/>
+      </Icon>
+    );
+    const CheckCircle = (props) => (
+      <Icon {...props}>
+        <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.4"/>
+        <path stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4"/>
+      </Icon>
+    );
+    const QrCode = (props) => (
+      <Icon {...props}>
+        <rect x="3" y="3" width="6" height="6" stroke="currentColor" strokeWidth="1.4"/>
+        <rect x="15" y="3" width="6" height="6" stroke="currentColor" strokeWidth="1.4"/>
+        <rect x="3" y="15" width="6" height="6" stroke="currentColor" strokeWidth="1.4"/>
+        <rect x="12" y="12" width="5" height="5" fill="currentColor"/>
+      </Icon>
+    );
+
+    /* ---------- Dados (copiados do seu código) ---------- */
+    const MENU_ITEMS = [
+      { id:1, name:"Bilíngue Burguer", price:24.90, description:"Pão brioche, 2 hambúrgueres 150g, queijo prato, alface, bacon, tomate e maionese.", category:"burgers", image:"bilingue.jpg", qrLink:"https://www.canva.com/design/DAG687kp42Q/cS7IpXlD7C9f-751Ht1p1Q/edit" },
+      { id:2, name:"Sinal Forte", price:27.90, description:"Pão australiano, burger 150g, cheddar, bacon, picles, cebola caramelizada e pimenta.", category:"burgers", image:"sinalforte.jpg", qrLink:"https://librasburgers.com.br/sinal-forte" },
+      { id:3, name:"Duplo Sinal", price:32.90, description:"2 burgers 120g, mussarela dupla, salada e cebola roxa no pão gergelim.", category:"burgers", image:"duplosinal.jpg", qrLink:"https://www.canva.com/design/DAG69Nbv-58/g4OuO9aucVABZ_m1_XUZNA/edit" },
+      { id:4, name:"Fala com a Mão", price:27.90, description:"Pão francês artesanal, burger 150g, queijo minas, vinagrete, alface e maionese de alho.", category:"burgers", image:"falamao.jpg", qrLink:"https://www.canva.com/design/DAG69EtCg0k/iCm10jlk6NuMHErRrkmrMA/edit" },
+      { id:5, name:"Suco Natural de Laranja", price:6.00, description:"300ml. Rico em vitamina C e refrescante.", category:"juices", image:"laranja.jpg", qrLink:"https://www.canva.com/design/DAG69JSVcoo/a0KY-msLivXLwJYyk8dZ7Q/edit" },
+      { id:6, name:"Suco de Morango com Hortelã", price:9.00, description:"300ml. Combinação antioxidante e digestiva.", category:"juices", image:"morango.jpg", qrLink:"https://www.canva.com/design/DAG69DiiSvQ/WLaEZHwwogzOrrnZqK4OOw/edit" },
+      { id:8, name:"Suco Natural de Limão", price:7.00, description:"300ml. Limonada suíça bem gelada.", category:"juices", image:"limao.jpg", qrLink:"https://www.canva.com/design/DAG69IQrYeM/ulnDFSKYjoGU0ibAF-1Wgw/edit" },
+      { id:9, name:"Suco Detox", price:9.50, description:"300ml. Couve, limão, gengibre e maçã.", category:"juices", image:"sucodetox.jpg", qrLink:"https://www.canva.com/design/DAG69EjuYEE/kmNFjz2aLdKtXEAPzFdLVw/edit" },
+      { id:7, name:"Coca-Cola", price:6.00, description:"Lata 350ml.", category:"sodas", image:"coca.jpg", qrLink:"https://www.canva.com/design/DAG69KQb6hM/GdvFgaOo9sXPUfh3BeUQEg/edit" },
+      { id:12, name:"Guaraná", price:6.00, description:"Lata 350ml.", category:"sodas", image:"guarana.jpg", qrLink:"https://www.canva.com/design/DAG69Ealcpw/C12t7qxQPxKbFBJZpmn6hA/edit" },
+      { id:10, name:"Fanta Uva", price:6.00, description:"Lata 350ml.", category:"sodas", image:"fantauva.jpg", qrLink:"https://www.canva.com/design/DAG69HPTbKY/_6SmMi8NBOOIactC4cmQBA/edit" },
+      { id:11, name:"Fanta Laranja", price:6.00, description:"Lata 350ml.", category:"sodas", image:"fantalaranja.jpg", qrLink:"https://www.canva.com/design/DAG69GnhHG0/lhbi77TT9pH8iBcbw6lbOw/edit" }
+    ];
+
+    const TEAM = [
+      { name: "Rafael", role: "Gerente Geral", image: "rafael.png" },
+      { name: "Carla", role: "Assistente Administrativa", image: "carla.png" },
+      { name: "Douglas", role: "Cozinheiro", image: "douglas.png" },
+      { name: "Hebert", role: "Atendente de Caixa", image: "hebert.png" },
+      { name: "Marcela", role: "Gerente Financeira", image: "marcela.png" }
+    ];
+
+    /* ---------- Componentes ---------- */
+    const LibrasLogoSvg = () => (
+      <svg viewBox="0 0 200 200" className="w-full h-full" aria-hidden>
+        <circle cx="100" cy="100" r="95" fill="black" stroke="#eab308" strokeWidth="5" />
+        <text x="50%" y="50%" dominantBaseline="middle" textAnchor="middle" fill="#eab308" fontSize="100" fontWeight="bold">L</text>
+      </svg>
+    );
+
+    const LibrasLogoHero = () => (
+      <div className="relative flex items-center justify-center rounded-full bg-black border-4 border-zinc-800 shadow-2xl w-48 h-48 md:w-64 md:h-64">
+        <div className="absolute w-full h-full animate-spin-slow-once">
+          <svg viewBox="0 0 200 200" className="w-full h-full">
+            <path id="curveTop" d="M 30,100 A 70,70 0 0,1 170,100" fill="transparent" />
+            <path id="curveBottom" d="M 30,100 A 70,70 0 0,0 170,100" fill="transparent" />
+            <text>
+              <textPath xlinkHref="#curveTop" startOffset="50%" textAnchor="middle" className="fill-white font-bold text-[24px] tracking-widest uppercase">LIBRAS</textPath>
+            </text>
+            <text>
+              <textPath xlinkHref="#curveBottom" startOffset="50%" textAnchor="middle" className="fill-white font-bold text-[18px] tracking-widest uppercase">BURGER'S</textPath>
+            </text>
+          </svg>
+        </div>
+        <div className="w-[60%] h-[60%] rounded-full overflow-hidden border-2 border-yellow-500 z-10 bg-black flex items-center justify-center">
+          <span className="text-4xl">🍔</span>
+        </div>
+      </div>
+    );
+
+    function NavButton({ label, active, onClick }) {
+      return (
+        <button onClick={onClick} className={"px-3 py-2 rounded-md text-sm font-medium " + (active ? "text-yellow-500 font-bold" : "text-gray-300 hover:text-white")}>
+          {label}
+        </button>
+      );
+    }
+
+    function FeatureCard({ icon, title, desc }) {
+      return (
+        <div className="bg-zinc-800 p-6 rounded-2xl">
+          <div className="mb-4">{icon}</div>
+          <h4 className="text-lg font-bold mb-2">{title}</h4>
+          <p className="text-gray-400 text-sm">{desc}</p>
+        </div>
+      );
+    }
+
+    function MenuItem({ item, onAdd }) {
+      return (
+        <div className="bg-zinc-800 rounded-xl overflow-hidden border border-zinc-700 flex">
+          <div className="w-40 h-40 shrink-0 relative">
+            <img src={item.image} alt={item.name} className="w-full h-full object-cover"/>
+          </div>
+          <div className="p-4 flex-1 flex flex-col justify-between">
+            <div>
+              <h4 className="font-bold text-white">{item.name}</h4>
+              <p className="text-sm text-gray-400 mt-1">{item.description}</p>
+            </div>
+            <div className="flex items-center justify-between mt-4">
+              <div>
+                <p className="text-yellow-500 font-bold">R$ {item.price.toFixed(2)}</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <a href={item.qrLink} target="_blank" rel="noreferrer" className="text-xs text-gray-300 underline">Cardápio</a>
+                <button onClick={() => onAdd(item)} className="bg-yellow-500 text-black px-3 py-2 rounded-full font-bold text-sm">Adicionar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const Home = ({ setActiveTab }) => (
+      <div className="animate-fade-in">
+        <div className="relative h-[520px] md:h-[650px] flex items-center justify-center overflow-hidden">
+          <div className="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1920&q=80" alt="Burger Background" className="w-full h-full object-cover opacity-20"/>
+            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/60 to-transparent"></div>
+          </div>
+          <div className="relative z-10 text-center px-4 max-w-4xl mx-auto flex flex-col items-center">
+            <div className="mb-8 hover:scale-105 transition-transform duration-500 cursor-pointer">
+              <LibrasLogoHero />
+            </div>
+            <h1 className="text-4xl md:text-6xl font-bold text-white mb-4 tracking-tight drop-shadow-lg">
+              SABORES QUE FALAM <br/>
+              <span className="text-yellow-500">SUA LÍNGUA</span>
+            </h1>
+            <p className="text-lg md:text-xl text-gray-300 mb-6 font-light max-w-2xl mx-auto">
+              A primeira hamburgueria bilíngue de Diadema. Inclusão e sabor na mesma mesa.
+            </p>
+            <div className="flex justify-center gap-4">
+              <button onClick={() => setActiveTab('menu')} className="bg-yellow-500 text-black px-6 py-3 rounded-full font-bold text-lg hover:bg-yellow-400 transition-transform hover:scale-105 flex items-center gap-2 shadow-lg shadow-yellow-500/20">
+                Ver Cardápio <span className="inline-block ml-1"><ChevronRight size={18} /></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 py-12">
+          <div className="grid md:grid-cols-3 gap-8">
+            <FeatureCard icon={<Info size={40} className="text-yellow-500"/>} title="Inclusão Total" desc="Atendimento em Libras e cardápio acessível." />
+            <FeatureCard icon={<MenuIcon size={40} className="text-yellow-500"/>} title="Burger Artesanal" desc="Blends selecionados e molhos caseiros." />
+            <FeatureCard icon={<MapPin size={40} className="text-yellow-500"/>} title="Localização" desc="No coração de Piraporinha, Diadema." />
+          </div>
+        </div>
+      </div>
+    );
+
+    const MenuPage = ({ addToCart }) => (
+      <div className="max-w-7xl mx-auto px-4 py-12 animate-fade-in">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl md:text-4xl font-bold text-white mb-2">Nosso <span className="text-yellow-500">Cardápio</span></h2>
+          <p className="text-gray-400">Escolha o seu lanche favorito e adicione à bandeja.</p>
+        </div>
+
+        <h3 className="text-2xl font-bold text-white mb-6 border-l-4 border-yellow-500 pl-4 flex items-center gap-2"><span className="text-2xl">🍔</span> Hambúrgueres</h3>
+        <div className="grid md:grid-cols-2 gap-8 mb-12">
+          {MENU_ITEMS.filter(i => i.category === 'burgers').map(item => <MenuItem key={item.id} item={item} onAdd={addToCart} />)}
+        </div>
+
+        <h3 className="text-2xl font-bold text-white mb-6 border-l-4 border-yellow-500 pl-4 flex items-center gap-2"><span className="text-2xl">🥤</span> Sucos Naturais</h3>
+        <div className="grid md:grid-cols-2 gap-8 mb-12">
+          {MENU_ITEMS.filter(i => i.category === 'juices').map(item => <MenuItem key={item.id} item={item} onAdd={addToCart} />)}
+        </div>
+
+        <h3 className="text-2xl font-bold text-white mb-6 border-l-4 border-yellow-500 pl-4 flex items-center gap-2"><span className="text-2xl">🧃</span> Refrigerantes</h3>
+        <div className="grid md:grid-cols-2 gap-8 mb-12">
+          {MENU_ITEMS.filter(i => i.category === 'sodas').map(item => <MenuItem key={item.id} item={item} onAdd={addToCart} />)}
+        </div>
+      </div>
+    );
+
+    const AboutPage = () => (
+      <div className="max-w-6xl mx-auto px-4 py-16 animate-fade-in">
+        <h2 className="text-3xl font-bold text-white mb-6">Sobre Nós</h2>
+        <p className="text-gray-300 mb-6">Libras Burger's é um projeto inclusivo que busca unir alimentação de qualidade e acessibilidade. Atendimento em Libras e equipe treinada para tornar a experiência completa para todos.</p>
+
+        <h3 className="text-xl font-bold text-white mb-4">Equipe</h3>
+        <div className="grid md:grid-cols-5 gap-4">
+          {TEAM.map((m, idx) => (
+            <div key={idx} className="bg-zinc-800 p-4 rounded-lg text-center">
+              <div className="w-full h-28 bg-zinc-700 rounded-md mb-3 overflow-hidden">
+                <img src={m.image} alt={m.name} className="w-full h-full object-cover"/>
+              </div>
+              <div className="text-white font-bold">{m.name}</div>
+              <div className="text-gray-400 text-sm">{m.role}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+
+    /* ---------- APP ---------- */
+    function App() {
+      const [activeTab, setActiveTab] = useState('home');
+      const [cart, setCart] = useState([]);
+      const [isCartOpen, setIsCartOpen] = useState(false);
+      const [paymentStep, setPaymentStep] = useState('cart');
+
+      const addToCart = (item) => {
+        setCart(prev => [...prev, { ...item, cartId: Date.now() + Math.random() }]);
+        setIsCartOpen(true);
+      };
+      const removeFromCart = (cartId) => setCart(prev => prev.filter(i => i.cartId !== cartId));
+      const cartTotal = cart.reduce((t, i) => t + (i.price || 0), 0);
+
+      const handleCheckout = () => setPaymentStep('pix');
+      const confirmPayment = () => {
+        setPaymentStep('success');
+        setTimeout(() => {
+          setCart([]);
+          setPaymentStep('cart');
+          setIsCartOpen(false);
+          setActiveTab('home');
+        }, 2500);
+      };
+
+      const renderContent = () => {
+        if (activeTab === 'home') return <Home setActiveTab={setActiveTab} />;
+        if (activeTab === 'menu') return <MenuPage addToCart={addToCart} />;
+        if (activeTab === 'about') return <AboutPage />;
+        return <Home setActiveTab={setActiveTab} />;
+      };
+
+      return (
+        <div>
+          {/* NAV */}
+          <nav className="fixed top-0 w-full bg-zinc-900/95 backdrop-blur-md border-b border-zinc-800 z-50">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex items-center justify-between h-20">
+                <div className="flex items-center gap-2 cursor-pointer group" onClick={() => setActiveTab('home')}>
+                  <div className="w-12 h-12 relative hover:scale-110 transition-transform"><LibrasLogoSvg /></div>
+                  <div className="flex flex-col">
+                    <span className="text-xl font-bold tracking-wider text-white">LIBRAS</span>
+                    <span className="text-xs text-yellow-500 font-bold tracking-[0.2em]">BURGER'S</span>
+                  </div>
+                </div>
+
+                <div className="hidden md:block">
+                  <div className="ml-10 flex items-baseline space-x-8">
+                    <NavButton label="Início" active={activeTab==='home'} onClick={()=>setActiveTab('home')} />
+                    <NavButton label="Cardápio" active={activeTab==='menu'} onClick={()=>setActiveTab('menu')} />
+                    <NavButton label="Sobre Nós" active={activeTab==='about'} onClick={()=>setActiveTab('about')} />
+                  </div>
+                </div>
+
+                <div className="relative">
+                  <button onClick={()=>setIsCartOpen(true)} className="p-2 rounded-full bg-zinc-800 hover:bg-yellow-500 hover:text-black transition-colors relative">
+                    <ShoppingCart />
+                    {cart.length>0 && <span className="absolute -top-1 -right-1 bg-red-600 text-white text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full">{cart.length}</span>}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </nav>
+
+          <main className="pt-20">
+            {renderContent()}
+          </main>
+
+          <footer className="bg-zinc-900 border-t border-zinc-800 mt-12 py-12">
+            <div className="max-w-7xl mx-auto px-4 grid md:grid-cols-4 gap-8">
+              <div className="col-span-1 md:col-span-2">
+                <h3 className="text-yellow-500 font-bold text-lg mb-4">Libras Burger's</h3>
+                <p className="text-gray-400 text-sm mb-4 max-w-xs">Deliciosos sabores que falam sua língua! Uma hamburgueria inclusiva feita para todos.</p>
+              </div>
+              <div>
+                <h3 className="text-white font-bold text-lg mb-4">Contato</h3>
+                <div className="flex items-center gap-2 text-gray-400 text-sm mb-2"><MapPin size={16} /><span>Av. Encarnação, 482 - Diadema/SP</span></div>
+                <div className="flex items-center gap-2 text-gray-400 text-sm"><Phone size={16} /><span>(11) 73736-9911</span></div>
+              </div>
+              <div className="flex flex-col items-center md:items-start">
+                <h3 className="text-white font-bold text-lg mb-4">App Libras</h3>
+                <div className="bg-white p-2 rounded-lg">
+                  <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=https://librasburgers.com.br&color=000000" alt="QR Code Site" className="w-24 h-24" />
+                </div>
+                <span className="text-xs text-gray-500 mt-2">Baixe nosso App</span>
+              </div>
+            </div>
+            <div className="text-center text-zinc-600 text-xs mt-10 border-t border-zinc-800 pt-6">
+              © {new Date().getFullYear()} Libras Burger's. Desenvolvido para TCC SENAI/Fatec.
+            </div>
+          </footer>
+
+          {/* CART MODAL */}
+          {isCartOpen && (
+            <div className="fixed inset-0 z-[60]">
+              <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={()=>setIsCartOpen(false)}></div>
+              <div className="absolute right-0 top-0 h-full w-full max-w-md bg-zinc-900 shadow-2xl border-l border-zinc-800 flex flex-col">
+                <div className="p-6 border-b border-zinc-800 flex justify-between items-center">
+                  <h2 className="text-xl font-bold text-yellow-500 flex items-center gap-2">{paymentStep==='cart' ? <ShoppingCart /> : <QrCode/>}{paymentStep==='cart' ? 'Seu Pedido' : 'Pagamento Pix'}</h2>
+                  <button onClick={()=>setIsCartOpen(false)} className="text-gray-400 hover:text-white"><XIcon /></button>
+                </div>
+
+                {paymentStep==='cart' && (
+                  <>
+                    <div className="flex-1 overflow-y-auto p-6 space-y-4">
+                      {cart.length===0 ? (
+                        <div className="text-center text-gray-500 mt-10"><p>Sua bandeja está vazia.</p><p className="text-sm mt-2">Adicione deliciosos burgers!</p></div>
+                      ) : (
+                        cart.map(item => (
+                          <div key={item.cartId} className="flex justify-between items-center bg-zinc-800 p-4 rounded-lg border border-zinc-700">
+                            <div>
+                              <h4 className="font-bold text-white">{item.name}</h4>
+                              <p className="text-yellow-500 text-sm">R$ {item.price.toFixed(2)}</p>
+                            </div>
+                            <button onClick={()=>removeFromCart(item.cartId)} className="text-red-400 hover:text-red-300 p-2"><Trash2 /></button>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                    <div className="p-6 border-t border-zinc-800 bg-zinc-900">
+                      <div className="flex justify-between items-center mb-6 text-xl font-bold">
+                        <span>Total</span>
+                        <span className="text-yellow-500">R$ {cartTotal.toFixed(2)}</span>
+                      </div>
+                      <button onClick={handleCheckout} disabled={cart.length===0} className="w-full bg-yellow-500 text-black font-bold py-4 rounded-lg hover:bg-yellow-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wide flex justify-center items-center gap-2">
+                        Ir para Pagamento <ChevronRight />
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                {paymentStep==='pix' && (
+                  <div className="flex-1 p-6 flex flex-col items-center justify-center text-center">
+                    <div className="bg-white p-4 rounded-xl mb-6 shadow-lg shadow-yellow-500/10">
+                      <img src={"https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=PixPagamentoTCCValor" + cartTotal + "&color=000000"} alt="QR Code Pix" className="w-48 h-48"/>
+                    </div>
+                    <p className="text-white font-bold text-lg mb-2">Total a Pagar: <span className="text-yellow-500">R$ {cartTotal.toFixed(2)}</span></p>
+                    <button onClick={confirmPayment} className="w-full bg-green-600 text-white font-bold py-4 rounded-lg hover:bg-green-500 transition-colors flex justify-center items-center gap-2"><CheckCircle /> Confirmar Pagamento</button>
+                    <button onClick={()=>setPaymentStep('cart')} className="mt-4 text-gray-400 hover:text-white text-sm underline">Voltar</button>
+                  </div>
+                )}
+
+                {paymentStep==='success' && (
+                  <div className="flex-1 p-6 flex flex-col items-center justify-center text-center">
+                    <div className="w-24 h-24 bg-green-600 rounded-full flex items-center justify-center mb-6 animate-bounce"><CheckCircle /></div>
+                    <h3 className="text-2xl font-bold text-white mb-2">Pedido Recebido!</h3>
+                    <p className="text-gray-400">Acompanhe seu nome no painel.</p>
+                    <div className="mt-8 p-4 bg-zinc-800 rounded-lg w-full">
+                      <p className="text-sm text-yellow-500 font-bold">SENHA: #{String(Math.floor(Math.random()*900)+100)}</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    /* ---------- Montagem ---------- */
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
